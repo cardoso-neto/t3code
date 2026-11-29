@@ -1,0 +1,413 @@
+# Claude reset through a CLIProxyAPI hub: live proof
+#
+# One real reset spent on purpose, from T3 Code's Usage -> Limits tooltip (Full reset -> Use), on a
+# Claude account whose weekly window was at 100% (it would not reset for another 2.7 days). The Full
+# reset was the account's soonest-expiring credit.
+#
+# Each entry is one request T3 Code (this branch) sent to the hub's management API and the hub's answer.
+# A local proxy between T3 Code and the hub wrote it and redacted it:
+#   - <auth-N>, <uuid-N>, <id-N>, <label-N>, <email-N>, <name-N> are stable aliases for real identifiers.
+#   - The management key never appears; the hub host is <hub>. The hub swaps $TOKEN$ for the
+#     account's OAuth token, so T3 Code never sees it.
+#   - Entries are trimmed to the account under test, and long responses to the fields that matter.
+
+## Usage read before the reset (T3 Code's regular hub refresh)
+{
+  "seq": 131,
+  "ts": "2026-11-29T17:49:43Z",
+  "ms": 278,
+  "method": "POST",
+  "path": "/v0/management/api-call",
+  "request": {
+    "auth_index": "<auth-10>",
+    "method": "GET",
+    "url": "https://api.anthropic.com/api/oauth/usage?cedar_ember=1",
+    "header": {
+      "Authorization": "Bearer $TOKEN$",
+      "Content-Type": "application/json",
+      "anthropic-beta": "oauth-2025-04-20",
+      "User-Agent": "claude-cli/2.1.332 (external, cli)"
+    }
+  },
+  "status": 200,
+  "response": {
+    "status_code": 200,
+    "body": {
+      "five_hour": {
+        "utilization": 0.0,
+        "resets_at": null,
+        "limit_dollars": null,
+        "used_dollars": null,
+        "remaining_dollars": null,
+        "locked_reason": null
+      },
+      "seven_day": {
+        "utilization": 100.0,
+        "resets_at": "2026-12-02T10:59:59.913981+00:00",
+        "limit_dollars": null,
+        "used_dollars": null,
+        "remaining_dollars": null,
+        "locked_reason": null
+      },
+      "cedar_ember": {
+        "eligible": true,
+        "ineligible_reason": null,
+        "at_limit": true,
+        "exhausted": [
+          "seven_day"
+        ],
+        "grants": [
+          {
+            "id": "<id-41>",
+            "label": "<label-1>",
+            "resets_total": 1,
+            "resets_left": 1,
+            "starts_at": "2026-11-10T21:30:00+00:00",
+            "ends_at": "2026-12-10T22:00:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": true,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day": 100,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": null,
+            "gives_back_weekly": false
+          },
+          {
+            "id": "<id-42>",
+            "label": "<label-2>",
+            "resets_total": 1,
+            "resets_left": 1,
+            "starts_at": "2026-11-09T18:00:00+00:00",
+            "ends_at": "2027-03-09T07:59:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": false,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [
+              "seven_day"
+            ],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": "blocked_seven_day",
+            "gives_back_weekly": true
+          },
+          {
+            "id": "<id-43>",
+            "label": "<label-3>",
+            "resets_total": 1,
+            "resets_left": 1,
+            "starts_at": "2026-11-09T18:00:00+00:00",
+            "ends_at": "2027-03-09T07:59:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": false,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [
+              "seven_day"
+            ],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": "blocked_seven_day",
+            "gives_back_weekly": true
+          }
+        ],
+        "next_grant_id": "<id-41>",
+        "weekly_resets_at": "2026-12-02T11:00:00+00:00",
+        "cooldown_until": null,
+        "paused_held": false
+      },
+      "note": "34 other fields omitted"
+    }
+  }
+}
+
+## Use clicked on the Full reset: T3 Code looks the account up on the hub
+{
+  "seq": 143,
+  "ts": "2026-11-29T17:53:36Z",
+  "ms": 15,
+  "method": "GET",
+  "path": "/v0/management/auth-files",
+  "request": null,
+  "status": 200,
+  "response": {
+    "files": [
+      {
+        "auth_index": "<auth-10>",
+        "provider": "claude",
+        "status": "error",
+        "disabled": false
+      }
+    ],
+    "note": "other accounts omitted"
+  }
+}
+
+## Reads the account's organization (needed by the claim URL)
+{
+  "seq": 144,
+  "ts": "2026-11-29T17:53:36Z",
+  "ms": 132,
+  "method": "POST",
+  "path": "/v0/management/api-call",
+  "request": {
+    "auth_index": "<auth-10>",
+    "method": "GET",
+    "url": "https://api.anthropic.com/api/oauth/profile",
+    "header": {
+      "Authorization": "Bearer $TOKEN$",
+      "Content-Type": "application/json",
+      "anthropic-beta": "oauth-2025-04-20",
+      "User-Agent": "claude-cli/2.1.332 (external, cli)"
+    }
+  },
+  "status": 200,
+  "response": {
+    "status_code": 200,
+    "body": {
+      "organization": {
+        "uuid": "<uuid-3>"
+      },
+      "note": "other profile fields omitted"
+    }
+  }
+}
+
+## Claims the chosen grant; request_id is the idempotency key
+{
+  "seq": 145,
+  "ts": "2026-11-29T17:53:36Z",
+  "ms": 332,
+  "method": "POST",
+  "path": "/v0/management/api-call",
+  "request": {
+    "auth_index": "<auth-10>",
+    "method": "POST",
+    "url": "https://api.anthropic.com/api/organizations/<uuid-3>/reset_rate_limits",
+    "header": {
+      "Authorization": "Bearer $TOKEN$",
+      "Content-Type": "application/json",
+      "anthropic-beta": "oauth-2025-04-20",
+      "User-Agent": "claude-cli/2.1.332 (external, cli)"
+    },
+    "data": {
+      "program": "cedar_ember",
+      "grant_id": "<id-41>",
+      "request_id": "<uuid-5>"
+    }
+  },
+  "status": 200,
+  "response": {
+    "status_code": 200,
+    "body": {
+      "result": "reset",
+      "reason": null,
+      "reset": true,
+      "grant_id": "<id-41>",
+      "resets_left": 0,
+      "cleared": [
+        "five_hour",
+        "seven_day",
+        "seven_day_overage_included"
+      ],
+      "weekly_resets_at": "2026-12-02T11:00:00+00:00",
+      "cooldown_until": "2026-11-29T17:55:36.808369+00:00"
+    }
+  }
+}
+
+## Clears CLIProxyAPI's own cooldown for the account
+{
+  "seq": 146,
+  "ts": "2026-11-29T17:53:37Z",
+  "ms": 54,
+  "method": "POST",
+  "path": "/v0/management/reset-quota",
+  "request": {
+    "auth_index": "<auth-10>"
+  },
+  "status": 200,
+  "response": {
+    "auth_index": "<auth-10>",
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "ok"
+  }
+}
+
+## Re-reads the hub after the reset
+{
+  "seq": 147,
+  "ts": "2026-11-29T17:53:37Z",
+  "ms": 37,
+  "method": "GET",
+  "path": "/v0/management/auth-files",
+  "request": null,
+  "status": 200,
+  "response": {
+    "files": [
+      {
+        "auth_index": "<auth-10>",
+        "provider": "claude",
+        "status": "active",
+        "disabled": false
+      }
+    ],
+    "note": "other accounts omitted"
+  }
+}
+
+## Usage read after the reset
+{
+  "seq": 161,
+  "ts": "2026-11-29T17:53:38Z",
+  "ms": 257,
+  "method": "POST",
+  "path": "/v0/management/api-call",
+  "request": {
+    "auth_index": "<auth-10>",
+    "method": "GET",
+    "url": "https://api.anthropic.com/api/oauth/usage?cedar_ember=1",
+    "header": {
+      "Authorization": "Bearer $TOKEN$",
+      "Content-Type": "application/json",
+      "anthropic-beta": "oauth-2025-04-20",
+      "User-Agent": "claude-cli/2.1.332 (external, cli)"
+    }
+  },
+  "status": 200,
+  "response": {
+    "status_code": 200,
+    "body": {
+      "five_hour": {
+        "utilization": 0.0,
+        "resets_at": null,
+        "limit_dollars": null,
+        "used_dollars": null,
+        "remaining_dollars": null,
+        "locked_reason": null
+      },
+      "seven_day": {
+        "utilization": 0.0,
+        "resets_at": "2026-12-02T11:00:00+00:00",
+        "limit_dollars": null,
+        "used_dollars": null,
+        "remaining_dollars": null,
+        "locked_reason": null
+      },
+      "cedar_ember": {
+        "eligible": true,
+        "ineligible_reason": null,
+        "at_limit": false,
+        "exhausted": [],
+        "grants": [
+          {
+            "id": "<id-41>",
+            "label": "<label-1>",
+            "resets_total": 1,
+            "resets_left": 0,
+            "starts_at": "2026-11-10T21:30:00+00:00",
+            "ends_at": "2026-12-10T22:00:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": false,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day": 0,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": "cooldown",
+            "gives_back_weekly": false
+          },
+          {
+            "id": "<id-42>",
+            "label": "<label-2>",
+            "resets_total": 1,
+            "resets_left": 1,
+            "starts_at": "2026-11-09T18:00:00+00:00",
+            "ends_at": "2027-03-09T07:59:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": false,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": "cooldown",
+            "gives_back_weekly": true
+          },
+          {
+            "id": "<id-43>",
+            "label": "<label-3>",
+            "resets_total": 1,
+            "resets_left": 1,
+            "starts_at": "2026-11-09T18:00:00+00:00",
+            "ends_at": "2027-03-09T07:59:00+00:00",
+            "clears": [
+              "five_hour",
+              "seven_day_overage_included"
+            ],
+            "paused": false,
+            "usable_now": false,
+            "use_requires_limit": false,
+            "percent_used": {
+              "five_hour": 0,
+              "seven_day_overage_included": 0
+            },
+            "blocking": [],
+            "arm": null,
+            "type": "full",
+            "unavailable_reason": "cooldown",
+            "gives_back_weekly": true
+          }
+        ],
+        "next_grant_id": null,
+        "weekly_resets_at": "2026-12-02T11:00:00+00:00",
+        "cooldown_until": "2026-11-29T17:55:36.375696+00:00",
+        "paused_held": false
+      },
+      "note": "34 other fields omitted"
+    }
+  }
+}
